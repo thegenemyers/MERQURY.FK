@@ -16,7 +16,7 @@
 
 #include "libfastk.h"
 
-static char *Usage = " [-v] [-T<int(4)>] <mat>[.ktab] <pat>[.ktab] <child>[.ktab]";
+static char *Usage = " [-va] [-T<int(4)>] <mat>[.ktab] <pat>[.ktab] <child>[.ktab]";
 
 static int check_table(char *name, int lmer)
 { int   kmer;
@@ -80,7 +80,9 @@ int main(int argc, char *argv[])
   char  *CHILD;
   char  *MATS, *PATS;
   char  *MATI, *PATI;
+
   int    VERBOSE;
+  int    ASSEMBLY;
   int    NTHREADS;
 
   int   MSOLID;
@@ -109,12 +111,14 @@ int main(int argc, char *argv[])
         argv[j++] = argv[i];
     argc = j;
 
-    VERBOSE = flags['v'];
+    VERBOSE  = flags['v'];
+    ASSEMBLY = flags['a'];
 
     if (argc != 4)
       { fprintf(stderr,"\nUsage: %s %s\n",Prog_Name,Usage);
         fprintf(stderr,"\n");
         fprintf(stderr,"      -v: verbose output to stderr\n");
+        fprintf(stderr,"      -a: Use all available k-mers\n");
 	fprintf(stderr,"      -T: number of threads to use\n");
         exit (1);
       }
@@ -142,8 +146,12 @@ int main(int argc, char *argv[])
                     NTHREADS,MATS,PATS,MAT,PAT);
     SystemX(command);
 
-    MSOLID = reliable_cutoff(Catenate(MATS,"",".hist",""));
-    PSOLID = reliable_cutoff(Catenate(PATS,"",".hist",""));
+    if (ASSEMBLY)
+      MSOLID = PSOLID = 0;
+    else
+      { MSOLID = reliable_cutoff(Catenate(MATS,"",".hist",""));
+        PSOLID = reliable_cutoff(Catenate(PATS,"",".hist",""));
+      }
 
     if (VERBOSE)
       fprintf(stderr,"\n  Specific k-mers reliability cutoffs are %d(mat) & %d(pat)\n",
